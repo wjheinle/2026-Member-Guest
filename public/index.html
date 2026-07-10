@@ -52,6 +52,23 @@
   .card-note-2025{background:#f0f7ff;border:1px solid #c8dff7;border-radius:6px;padding:5px 8px;margin-top:5px;color:#1a4fa0;font-style:normal;font-weight:600;border-top:none}
   .no-data-txt{font-size:11px;color:var(--muted);font-style:italic}
   .scores-row{margin-top:3px;line-height:1.3}
+  .calcutta-section{margin-top:8px;border-top:1px solid #e8c84a;padding-top:8px}
+  .calcutta-entered{background:#FFF8E8;border:1.5px solid #e8c84a;border-radius:8px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center}
+  .calcutta-buyer{font-size:13px;font-weight:700;color:#1a1a18}
+  .calcutta-amount{font-size:18px;font-weight:900;color:#c9960c}
+  .calcutta-edit{font-size:11px;color:#888;text-decoration:underline;cursor:pointer;background:none;border:none;padding:0}
+  .calcutta-form{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .calcutta-form input{font-size:13px;padding:6px 10px;border:1.5px solid #e8c84a;border-radius:8px;background:#fff;color:#1a1a18;flex:1;min-width:80px}
+  .calcutta-form input::placeholder{color:#bbb}
+  .calcutta-save{font-size:12px;font-weight:700;padding:6px 14px;background:#1a1a18;color:#fff;border:none;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .calcutta-save:active{background:#333}
+  .flight-totals{background:#1a1a18;color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .flight-total-label{font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:.05em}
+  .flight-total-amount{font-size:20px;font-weight:900;color:#e8c84a}
+  .grand-total-bar{position:sticky;bottom:0;background:#1a1a18;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-top:2px solid #e8c84a;z-index:50}
+  .gt-label{font-size:12px;color:#aaa;text-transform:uppercase;letter-spacing:.05em}
+  .gt-amount{font-size:22px;font-weight:900;color:#e8c84a}
+  .gt-count{font-size:11px;color:#888;margin-top:1px}
 </style>
 </head>
 <body>
@@ -452,6 +469,115 @@ const notes2025 = {
   'Sneed': '2025: Flight H, shot 65-68=133',
 };
 
+
+// ── Calcutta bidding ──────────────────────────────────────────
+let bids = {};
+
+async function loadBids(){
+  try {
+    const r = await fetch('/api/bids');
+    bids = await r.json();
+    refreshAllBids();
+  } catch(e){ console.log('offline mode'); }
+}
+
+async function saveBid(key, buyer, amount){
+  try {
+    await fetch('/api/bids/'+key, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({buyer, amount})
+    });
+    bids[key] = {buyer, amount: parseFloat(amount)||0};
+    refreshAllBids();
+  } catch(e){ alert('Save failed — check connection'); }
+}
+
+async function clearBid(key){
+  try {
+    await fetch('/api/bids/'+key, {method:'DELETE'});
+    delete bids[key];
+    refreshAllBids();
+  } catch(e){ alert('Delete failed'); }
+}
+
+function calcuttaKey(m){ return m.replace(/[^a-zA-Z]/g,''); }
+
+function calcuttaUI(m){
+  const key = calcuttaKey(m);
+  const bid = bids[key];
+  if(bid && bid.buyer){
+    return `<div class="calcutta-entered">
+      <div>
+        <div class="calcutta-buyer">🏆 ${bid.buyer}</div>
+        <div class="calcutta-amount">$${bid.amount.toLocaleString()}</div>
+      </div>
+      <button class="calcutta-edit" onclick="editBid('${key}')">edit</button>
+    </div>`;
+  } else {
+    return `<div class="calcutta-form">
+      <input type="text" id="buyer-${key}" placeholder="Buyer name" />
+      <input type="number" id="amt-${key}" placeholder="$" style="width:80px" />
+      <button class="calcutta-save" onclick="submitBid('${key}')">Save</button>
+    </div>`;
+  }
+}
+
+function submitBid(key){
+  const buyer = document.getElementById('buyer-'+key)?.value?.trim();
+  const amount = document.getElementById('amt-'+key)?.value?.trim();
+  if(!buyer || !amount){ alert('Enter buyer name and amount'); return; }
+  saveBid(key, buyer, amount);
+}
+
+function editBid(key){
+  delete bids[key];
+  refreshSection(key);
+  updateTotals();
+}
+
+function refreshSection(key){
+  const el = document.getElementById('cs-'+key);
+  if(el) el.innerHTML = calcuttaUI(key);
+}
+
+function refreshAllBids(){
+  Object.keys(bids).forEach(key => refreshSection(key));
+  // Also refresh empty ones that are currently rendered
+  document.querySelectorAll('[id^="cs-"]').forEach(el => {
+    const key = el.id.replace('cs-','');
+    el.innerHTML = calcuttaUI(key);
+  });
+  updateTotals();
+}
+
+function updateTotals(){
+  // Flight totals
+  flights.forEach(fl => {
+    let flTotal = 0, flCount = 0;
+    fl.teams.forEach(t => {
+      const key = calcuttaKey(t.m);
+      if(bids[key]){ flTotal += bids[key].amount||0; flCount++; }
+    });
+    const el = document.getElementById('ft-'+fl.f);
+    if(el){
+      el.innerHTML = `<div><div class="flight-total-label">Flight ${fl.f} pool</div><div class="gt-count">${flCount} of ${fl.teams.length} sold</div></div><div class="flight-total-amount">$${flTotal.toLocaleString()}</div>`;
+    }
+  });
+
+  // Grand total
+  let grand = 0, totalCount = 0;
+  Object.values(bids).forEach(b => { if(b.amount){ grand += b.amount; totalCount++; } });
+  const gt = document.getElementById('grand-total');
+  if(gt){
+    document.getElementById('gt-amt').textContent = '$'+grand.toLocaleString();
+    document.getElementById('gt-cnt').textContent = totalCount+' of 72 teams sold';
+  }
+}
+
+// Poll for updates every 15 seconds so all users stay in sync
+setInterval(loadBids, 15000);
+
 let cur=7;
 function sf(f,btn){cur=f;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();window.scrollTo(0,0);}
 
@@ -461,7 +587,12 @@ function render(){
   show.forEach(fl=>{
     const sc=fl.teams.map(t=>({...t,score:calcScore(t)})).sort((a,b)=>b.score-a.score);
     const mx=Math.max(...sc.map(t=>t.score)),mn=Math.min(...sc.map(t=>t.score)),rng=mx-mn||1;
-    html+=`<div class="flight-section"><div class="flight-label"><span class="fbadge f${fl.f}">Flight ${fl.f}</span><span class="flight-sub">ranked by value</span></div>`;
+    html+=`<div class="flight-section">
+      <div class="flight-label"><span class="fbadge f${fl.f}">Flight ${fl.f}</span><span class="flight-sub">ranked by value</span></div>
+      <div class="flight-totals" id="ft-${fl.f}">
+        <div><div class="flight-total-label">Flight ${fl.f} pool</div><div class="gt-count">0 of ${fl.teams.length} sold</div></div>
+        <div class="flight-total-amount">$0</div>
+      </div>`;
     sc.forEach((t,i)=>{
       const rk=i+1,rc=rk===1?'r1':rk===2?'r2':rk===3?'r3':'rn';
       const bw=Math.round(((t.score-mn)/rng)*100);
@@ -506,6 +637,9 @@ function render(){
         </div>
         <div class="card-note">${t.note}</div>
         ${notes2025[t.m] ? `<div class="card-note card-note-2025">📋 ${notes2025[t.m]}</div>` : ''}
+        <div class="calcutta-section" id="cs-${t.m.replace(/[^a-zA-Z]/g,'')}">
+          ${calcuttaUI(t.m)}
+        </div>
       </div>`;
     });
     html+='</div>';
@@ -513,6 +647,14 @@ function render(){
   document.getElementById('content').innerHTML=html;
 }
 render();
+loadBids();
 </script>
+<div class="grand-total-bar" id="grand-total">
+  <div>
+    <div class="gt-label">🏌️ Total Calcutta Pool</div>
+    <div class="gt-count" id="gt-cnt">0 of 72 teams sold</div>
+  </div>
+  <div class="gt-amount" id="gt-amt">$0</div>
+</div>
 </body>
 </html>
