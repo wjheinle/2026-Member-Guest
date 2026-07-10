@@ -1,0 +1,12 @@
+{
+  "name": "mg2026-calcutta",
+  "version": "1.0.0",
+  "description": "2026 RHR Member Guest Calcutta Rankings",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 MG Calcutta</title>
+<style>
+  :root{--green:#1a7a4a;--red:#c0392b;--bg:#f5f4f1;--card:#fff;--border:#e5e3df;--text:#1a1a18;--muted:#888680;--you:#fff8e8;--you-border:#e8c84a;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+  .sticky-header{position:sticky;top:0;z-index:100;background:#1a1a18;color:#fff;padding:12px 16px 0}
+  .sticky-header h1{font-size:17px;font-weight:700}
+  .sticky-header p{font-size:11px;color:#999;margin-top:1px;padding-bottom:10px}
+  .filter-row{display:flex;gap:7px;padding:8px 16px 10px;background:#1a1a18;border-top:1px solid #333;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .filter-row::-webkit-scrollbar{display:none}
+  .fbtn{flex-shrink:0;font-size:12px;font-weight:600;padding:5px 13px;border-radius:20px;border:1px solid #444;background:transparent;color:#bbb;cursor:pointer;white-space:nowrap}
+  .fbtn.active{background:#fff;color:#1a1a18;border-color:#fff}
+  .legend-bar{display:flex;gap:10px;padding:7px 14px;background:var(--card);border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .leg{font-size:10px;color:var(--muted);white-space:nowrap;font-weight:600}
+  .leg.green{color:#1a7a4a}.leg.red{color:#c0392b}.leg.orange{color:#b05a00}
+  .content{padding:10px 10px 30px}
+  .flight-label{display:flex;align-items:center;gap:8px;margin:12px 2px 7px}
+  .fbadge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em}
+  .f1{background:#FAC775;color:#412402}.f2{background:#C0DD97;color:#173404}.f3{background:#9FE1CB;color:#04342C}
+  .f4{background:#B5D4F4;color:#042C53}.f5{background:#CECBF6;color:#26215C}.f6{background:#F5C4B3;color:#4A1B0C}
+  .f7{background:#F4C0D1;color:#4B1528}.f8{background:#D3D1C7;color:#2C2C2A}
+  .flight-sub{font-size:11px;color:var(--muted)}
+  .team-card{background:var(--card);border:1px solid var(--border);border-radius:13px;margin-bottom:9px;padding:13px 14px}
+  .team-card.you{background:var(--you);border:2px solid var(--you-border)}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+  .rank-name{display:flex;align-items:center;gap:10px}
+  .rank-circle{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+  .r1{background:#FAC775;color:#412402}.r2{background:#D3D1C7;color:#2C2C2A}.r3{background:#F5C4B3;color:#4A1B0C}.rn{background:#f0efeb;color:#999;border:1px solid #ddd}
+  .member-name{font-size:15px;font-weight:700;line-height:1.2}
+  .guest-name{font-size:12px;color:var(--muted);margin-top:2px}
+  .you-tag{font-size:9px;font-weight:700;background:#1a1a18;color:#fff;border-radius:3px;padding:1px 5px;margin-left:5px;vertical-align:middle}
+  .value-score{text-align:right;flex-shrink:0;margin-left:8px}
+  .score-num{font-size:24px;font-weight:700;line-height:1}
+  .score-label{font-size:9px;color:var(--muted);margin-top:1px;text-transform:uppercase;letter-spacing:.05em}
+  .score-bar-wrap{height:3px;background:#eee;border-radius:2px;margin-top:5px;width:55px;margin-left:auto}
+  .score-bar-fill{height:3px;border-radius:2px;background:#1a7a4a}
+  .card-stats{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:6px}
+  .stat{background:#f7f6f3;border-radius:9px;padding:8px 9px}
+  .stat-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;font-weight:500}
+  .stat-val{font-size:14px;font-weight:600}
+  .delta-pos{color:#1a7a4a}.delta-neg{color:#c0392b}.delta-neu{color:var(--muted)}
+  .trend-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+  .trend-stat{background:#f7f6f3;border-radius:9px;padding:8px 9px}
+  .trend-val{font-size:13px;font-weight:700;margin-top:3px}
+  .t-better{color:#1a7a4a}.t-worse{color:#c0392b}.t-steady{color:#444}.t-volatile{color:#b05a00}
+  .card-note{font-size:11px;color:var(--muted);margin-top:8px;border-top:1px solid #f0eeea;padding-top:7px;font-style:italic;line-height:1.4}
+  .card-note-2025{background:#f0f7ff;border:1px solid #c8dff7;border-radius:6px;padding:5px 8px;margin-top:5px;color:#1a4fa0;font-style:normal;font-weight:600;border-top:none}
+  .no-data-txt{font-size:11px;color:var(--muted);font-style:italic}
+  .scores-row{margin-top:3px;line-height:1.3}
+</style>
+</head>
+<body>
+<div class="sticky-header">
+  <h1>2026 MG — Calcutta Rankings</h1>
+  <p>Best ball model · stroke delta + trend weighted</p>
+</div>
+<div class="filter-row">
+  <button class="fbtn" onclick="sf(0,this)">All</button>
+  <button class="fbtn" onclick="sf(1,this)">F1</button>
+  <button class="fbtn" onclick="sf(2,this)">F2</button>
+  <button class="fbtn" onclick="sf(3,this)">F3</button>
+  <button class="fbtn" onclick="sf(4,this)">F4</button>
+  <button class="fbtn" onclick="sf(5,this)">F5</button>
+  <button class="fbtn" onclick="sf(6,this)">F6</button>
+  <button class="fbtn active" onclick="sf(7,this)">F7</button>
+  <button class="fbtn" onclick="sf(8,this)">F8</button>
+</div>
+<div class="legend-bar">
+  <span class="leg green">↑ Better</span>
+  <span class="leg red">↓ Worse</span>
+  <span class="leg">→ Steady</span>
+  <span class="leg orange">~ Volatile</span>
+  <span class="leg green" style="margin-left:6px">+Δ = overstroked (value)</span>
+  <span class="leg red">−Δ = understroked (avoid)</span>
+</div>
+<div class="content" id="content"></div>
+
+<script>
+const mH={
+  'Joseffy':{avg:73.2,r:[73,72,79,68,78,71]},
+  'Mittan':{avg:79.5,r:[81,86,75,81,83,74]},
+  'Dusenbury':{avg:78.0,r:[80,82,82,69,72,77]},
+  'Leon':{avg:76.7,r:[77,80,74,87,75,76]},
+  'Rowell':{avg:74.3,r:[76,75,71,72,74,78]},
+  'Anderson':{avg:77.1,r:[78,71,79,83,74,74]},
+  'Goodwin':{avg:87.3,r:[89,92,87,86,92,90]},
+  'Head':{avg:83.9,r:[95,88,81,79,87,76]},
+  'Etzel':{avg:79.6,r:[79,79,86,83,84,75]},
+  'Britt':{avg:73.5,r:[79,72,74,67,77,73]},
+  'M. Paul':{avg:76.9,r:[78,72,79,72,77,78]},
+  'A. Meyer':{avg:76.4,r:[76,79,85,76,77,71]},
+  'Brailsford':{avg:96.25,r:[95,98,87,105]},
+  'R. Davis':{avg:80.9,r:[86,80,81,80,81,79]},
+  'Gutowski':{avg:82.9,r:[79,80,82,85,85,86]},
+  'Gordon':{avg:85.3,r:[85,81,86,86,80,80]},
+  'Owens':{avg:81.6,r:[80,86,78,87,93,79]},
+  'Malone':{avg:88.1,r:[85,87,85,88,78,84]},
+  'R. Bailey':{avg:81.7,r:[87,84,78,78,79,83]},
+  'Lurz':{avg:84.3,r:[91,83,81,85,80,81]},
+  'Tetrick':{avg:92.3,r:[96,92,85,102,96,92]},
+  'Cain':{avg:81.7,r:[85,80,81,87,85,85]},
+  'Alsobrook':{avg:85.8,r:[79,87,81,79,87,87]},
+  'Culverhouse':{avg:93.6,r:[99,94,105,91,82,99]},
+  'C. Bailey':{avg:83.1,r:[84,77,79,85,93,86]},
+  'Gallogly':{avg:91.5,r:[88,96,94,94,90,92]},
+  'Brannan':{avg:88.5,r:[90,91,92,91,91,85]},
+  'Lovato':{avg:93.4,r:[87,88,91,87,103,93]},
+  'Nygren':{avg:80.8,r:[78,89,78,75,84,82]},
+  'Alba':{avg:90.4,r:[101,95,105,83,99,80]},
+  'Marx':{avg:82.2,r:[84,79,86,89,86,76]},
+  'McIntosh':{avg:86.6,r:[84,77,78,92,92,86]},
+  'Kaasch':{avg:84.5,r:[87,85,83,80,86,90]},
+  'Hefele':{avg:89.2,r:[94,81,85,86,95,82]},
+  'Hopkins':{avg:91.5,r:[91,98,93,87,108,88]},
+  'Pandolfi':{avg:93.1,r:[95,92,91,102,93,88]},
+  'Kelsen':{avg:89.8,r:[87,97,88,89,98,84]},
+  'Harrell':{avg:85.5,r:[87,85,93,82,84,81]},
+  'Lyon':{avg:79.1,r:[76,79,78,80,84,80]},
+  'Verry':{avg:90.0,r:[97,87,97,84,95,84]},
+  'Romero':{avg:89.6,r:[79,91,93,91,90,93]},
+  'Fradin':{avg:93.6,r:[95,96,96,90,92,97]},
+  'Gaitan':{avg:91.9,r:[100,92,92,97,97,84]},
+  'Rochelle':{avg:81.5,r:[90,69,83,79,84,84]},
+  'Muller':{avg:91.5,r:[95,86,86,90,96,90]},
+  'Foreman':{avg:90.6,r:[88,100,85,92,87,94]},
+  'KIng':{avg:85.6,r:[89,86,89,85,90,84]},
+  'Dart':{avg:94.1,r:[105,83,94,105,91,95]},
+  'Cohen':{avg:93.8,r:[93,98,97,98,96,100]},
+  'Schlisner':{avg:85.1,r:[87,88,92,86,88,85]},
+  'Davies':{avg:82.6,r:[87,79,86,82,89,80]},
+  'Kelly':{avg:91.6,r:[87,91,92,87,94,101]},
+  'C. Healy':{avg:86.1,r:[88,90,82,85,83,81]},
+  'Markowitz':{avg:95.0,r:[87,91,94,93,96,94]},
+  'McKown':{avg:91.8,r:[103,95,97,87,93,88]},
+  'Hockett':{avg:88.8,r:[97,90,91,80,92,85]},
+  'Meachum':{avg:94.1,r:[95,85,90,108,95,94]},
+  'Mroz':{avg:90.5,r:[86,95,85,88,89,90]},
+  'Cox':{avg:93.0,r:[98,100,82,89,96,93]},
+  'Kaech':{avg:86.0,r:[87,85,87,85,83,89]},
+  'Henry':{avg:98.5,r:[102,98,103,103,95,100]},
+  'Heinlein':{avg:92.3,r:[84,103,88,96,96,86]},
+  'M. Healy':{avg:91.9,r:[96,91,98,92,86,85]},
+  'Tinnin':{avg:98.3,r:[112,97,90,93,106,101]},
+  'McCoy':{avg:94.5,r:[91,94,79,98,91,89]},
+  'Sneed':{avg:92.9,r:[89,92,90,89,90,103]},
+  'Scholes':{avg:93.4,r:[98,85,105,91,94,84]},
+  'Gillan':{avg:98.2,r:[97,91,103,117,102,89]},
+  'S. Smith':{avg:99.9,r:[109,101,94,95,97,100]},
+  'Archer':{avg:92.8,r:[93,96,91,97,95,87]},
+  'Binder':{avg:96.2,r:[94,96,92,92,94,92]},
+  'Kirwin':{avg:97.8,r:[97,85,95,97,103,98]},
+};
+
+const flights=[
+  {f:1,teams:[
+    {m:'Joseffy',g:'Trankito',mS:-1,gS:0,gP:[76,77,74,73,71,72],gG:1.6,note:'#1 ranked — counts all the money'},
+    {m:'Mittan',g:'Becknell',mS:3,gS:-2,gP:[74,76,76,73,79,77],gG:1.0,note:'Selected a non-Italian partner this year'},
+    {m:'Dusenbury',g:'Delp',mS:2,gS:-1,gP:[73,77,78,76,76,77],gG:2.2,note:'Tee exception — finest adaptive player in the country'},
+    {m:'Leon',g:'Ward',mS:2,gS:1,gP:[80,70,73,78,75,78],gG:2.2,note:'Former Air Force golf team captain — beware'},
+    {m:'Rowell',g:'Baker',mS:0,gS:3,gP:[80,80,79,81,86,77],gG:5.8,note:'Member off neck issue. Guest plays 4x/year'},
+    {m:'Anderson',g:'Anderson',mS:1,gS:6,gP:[82,86,89,89,92,82],gG:8.4,note:'Defending Flight 1 champs'},
+    {m:'Goodwin',g:'Fribbs',mS:10,gS:-3,gP:[71,71,78,65,77,67],gG:-1.7,note:'Partner just gets better every year. Can reach 7 in 2'},
+    {m:'Head',g:'Hillis',mS:6,gS:2,gP:[75,75,80,76,77,74],gG:2.7,note:'Guest won flight last year after other member got ill'},
+    {m:'Etzel',g:'Etzel',mS:3,gS:5,gP:[78,79,84,86,79,80],gG:10.3,note:'Is member healthy?'},
+  ]},
+  {f:2,teams:[
+    {m:'Britt',g:'Hessek',mS:-2,gS:9,gP:[86,87,93,93,81,83],gG:13.5,note:'Top ranked indoor golfer in the country returns'},
+    {m:'M. Paul',g:'Walker',mS:2,gS:6,gP:[82,88,88,82,83,93],gG:9.1,note:'Member back on black tees and shot 66 in match play'},
+    {m:'A. Meyer',g:'Meyer',mS:1,gS:6,gP:[83,89,81,84,85,84],gG:14.3,note:'Senior partner — 81 yrs old and a 10 handicap. Impressive'},
+    {m:'Brailsford',g:'Steinhauser',mS:10,gS:11,gP:[84,93,92,97,105,86],gG:14.3,note:'Replacement team'},
+    {m:'R. Davis',g:'Burnett',mS:5,gS:4,gP:[74,85,82,80,77,79],gG:7.0,note:'Small children limits practice'},
+    {m:'Gutowski',g:'Cypress',mS:7,gS:3,gP:[86,84,90,87,88,83],gG:7.6,note:'2025 money winners'},
+    {m:'Gordon',g:'Gordon',mS:8,gS:3,gP:[75,81,83,79,83,86],gG:6.3,note:'GG gets new irons and brings single digit brother'},
+    {m:'Owens',g:'Erker',mS:5,gS:6,gP:[90,83,87,89,83,87],gG:11.2,note:'Long term partnership — 10th try'},
+    {m:'Malone',g:'Stover',mS:9,gS:-2,gP:[74,78,80,76,78,80],gG:3.8,note:'Scratch player — sleeper pick'},
+  ]},
+  {f:3,teams:[
+    {m:'R. Bailey',g:'N. Bailey',mS:5,gS:8,gP:[92,90,87,91,82,87],gG:11.4,note:'Stop over before deployment to Germany'},
+    {m:'Lurz',g:'Welt',mS:8,gS:5,gP:[87,88,92,100,95,88],gG:10.3,note:'Pilot mixing up numbers?'},
+    {m:'Tetrick',g:'Corrick',mS:13,gS:1,gP:[82,82,85,87,78,76],gG:3.3,note:"Don't let Tom fool you — on gold tees now. 2025 winners"},
+    {m:'Cain',g:'Baer',mS:5,gS:6,gP:[91,84,97,94,85,94],gG:15.0,note:'Sneaky senior moving up a tee box'},
+    {m:'Alsobrook',g:'Wesselink',mS:9,gS:5,gP:[84,81,88,86,93,87],gG:7.8,note:'Won money last year'},
+    {m:'Culverhouse',g:'Saliger',mS:12,gS:3,gP:[87,80,80,82,92,81],gG:7.2,note:'Member not getting 16 strokes this year'},
+    {m:'C. Bailey',g:'Hamilton',mS:5,gS:10,gP:[84,86,83,90,82,92],gG:14.2,note:'Really related to the $20 bill?'},
+    {m:'Gallogly',g:'Haase',mS:12,gS:3,gP:[81,80,79,84,83,85],gG:5.4,note:'Late partner change'},
+    {m:'Brannan',g:'Gilbert',mS:10,gS:5,gP:[90,90,93,86,90,94],gG:9.1,note:'2025 star is now a 12 and not as hot'},
+  ]},
+  {f:4,teams:[
+    {m:'Lovato',g:'Owens',mS:13,gS:3,gP:[83,79,81,81,80,82],gG:5.6,note:'Middle of pack partnership returns'},
+    {m:'Nygren',g:'Morgan',mS:4,gS:13,gP:[89,91,94,92,89,88],gG:16.1,note:"Can't figure out if member likes combo tees or not"},
+    {m:'Alba',g:'Alba',mS:9,gS:7,gP:[84,87,90,85,83,90],gG:10.4,note:'2025 star is now an 11 and not as hot'},
+    {m:'Marx',g:'Wurtz',mS:5,gS:12,gP:[92,98,93,87,83,90],gG:18.0,note:"Partner renews GHIN — can't miss event"},
+    {m:'McIntosh',g:'Malone',mS:8,gS:10,gP:[96,94,93,95,88,80],gG:13.1,note:'Entire Malone clan attends'},
+    {m:'Kaasch',g:'Kaasch',mS:8,gS:11,gP:[88,84,91,96,92,103],gG:13.4,note:'Father-son duo — dinner table bragging rights'},
+    {m:'Hefele',g:'Curtis',mS:10,gS:8,gP:[95,91,85,98,94,86],gG:11.4,note:'Old partner had bike wreck'},
+    {m:'Hopkins',g:'Hopkins',mS:12,gS:7,gP:[85,87,82,89,78,81],gG:11.1,note:'Excessive cigar table time'},
+    {m:'Pandolfi',g:'Pandolfi',mS:14,gS:5,gP:[78,85,90,94,75,89],gG:7.9,note:'Talented brother returns'},
+  ]},
+  {f:5,teams:[
+    {m:'Kelsen',g:'Kelsen',mS:12,gS:8,gP:[94,87,83,86,79,93],gG:10.9,note:'Father-son duo — dinner table bragging rights'},
+    {m:'Harrell',g:'Otten',mS:9,gS:12,gP:[98,97,87,87,89,85],gG:15.0,note:'Member leads league in partner changes'},
+    {m:'Lyon',g:'Lyon',mS:3,gS:11,gP:[94,96,99,102,106,110],gG:23.4,note:'Dad on white tees is always the x factor'},
+    {m:'Verry',g:'Verry',mS:11,gS:9,gP:[88,86,91,96,90,88],gG:12.8,note:'Sons battling for guest spot'},
+    {m:'Romero',g:'Hicks',mS:11,gS:9,gP:[94,89,90,86,93,90],gG:12.6,note:'Newcomer volunteers and gets in'},
+    {m:'Fradin',g:'Wilson',mS:16,gS:5,gP:[85,81,88,83,83,85],gG:6.8,note:'CPA still struggles with correct numbers'},
+    {m:'Gaitan',g:'Crowe',mS:13,gS:8,gP:[86,92,89,79,81,85],gG:11.4,note:'2025 flight winners'},
+    {m:'Rochelle',g:'Jezsik',mS:4,gS:14,gP:[93,99,106,93,91,91],gG:20.6,note:'Rochelle shoots 68 and 90 in last two tourneys'},
+    {m:'Muller',g:'Bronson',mS:13,gS:8,gP:[93,81,81,89,95,84],gG:12.5,note:'Will Steve wear shoes?'},
+  ]},
+  {f:6,teams:[
+    {m:'Foreman',g:'Heldt',mS:13,gS:9,gP:[85,95,89,88,92,98],gG:13.0,note:'Horse Race HOI returns from arm issue'},
+    {m:'KIng',g:'King',mS:9,gS:14,gP:[96,97,87,108,88,88],gG:16.2,note:'Father-son duo — dinner table bragging rights'},
+    {m:'Dart',g:'Bickle',mS:14,gS:9,gP:[81,84,85,87,84,84],gG:12.3,note:'Partner tees?'},
+    {m:'Cohen',g:'Cohen',mS:14,gS:9,gP:[87,89,92,84,91,90],gG:12.1,note:'How many years together?'},
+    {m:'Schlisner',g:'Owens',mS:8,gS:15,gP:[92,102,96,98,92,113],gG:21.5,note:'Hawaiian Tropic or Coppertone?'},
+    {m:'Davies',g:'Smith',mS:7,gS:16,gP:[94,91,90,92,99,101],gG:22.1,note:'Davies works his way up to gold tees'},
+    {m:'Kelly',g:'Kelly',mS:14,gS:10,gP:[86,85,79,84,82,86],gG:13.2,note:"Member really isn't a 17"},
+    {m:'C. Healy',g:'Arnusch',mS:9,gS:11,gP:[91,81,101,97,97,97],gG:20.8,note:'No LI'},
+    {m:'Markowitz',g:'Mason',mS:16,gS:9,gP:[87,89,85,88,86,83],gG:11.4,note:'Florida partner practices all year. 2024 winners'},
+  ]},
+  {f:7,teams:[
+    {m:'McKown',g:'Pruesse',mS:13,gS:14,gP:[85,84,92,89,87,84],gG:16.2,note:'Late addition'},
+    {m:'Hockett',g:'Schmeling',mS:9,gS:15,gP:[103,96,92,89,99,90],gG:22.0,note:'Landscaping check always throws off treasurer'},
+    {m:'Meachum',g:'Frick',mS:14,gS:12,gP:[86,92,88,91,88,94],gG:15.2,note:'Bucket hat large'},
+    {m:'Mroz',g:'Sarbeck',mS:12,gS:14,gP:[92,96,95,100,92,88],gG:18.3,note:'Bucket hat small'},
+    {m:'Cox',g:'Cox',mS:14,gS:14,gP:[93,91,86,95,91,96],gG:16.0,note:'Which brother is better?'},
+    {m:'Kaech',g:'Spencer',mS:9,gS:17,gP:[99,97,99,101,86,97],gG:23.2,note:'Member can get hot. Golfing-wise'},
+    {m:'Henry',g:'Ryan',mS:19,gS:6,gP:[87,98,94,82,92,82],gG:12.2,note:'Reunion'},
+    {m:'Heinlein',g:'Heinlein Sr.',mS:13,gS:13,gP:[99,96,99,99,91,93],gG:21.8,note:'Dad appearance? Maybe time to tell stories',isYou:true},
+    {m:'M. Healy',g:'Mcvey',mS:14,gS:8,gP:[86,93,92,91,95,94],gG:17.5,note:'Member moves up a tee box'},
+  ]},
+  {f:8,teams:[
+    {m:'Tinnin',g:'Klabunde',mS:17,gS:13,gP:[87,91,94,99,91,87],gG:15.8,note:'New team'},
+    {m:'McCoy',g:'McCoy',mS:14,gS:10,gP:[99,97,98,97,90,98],gG:19.7,note:'Rod shot 69 seven years ago. 2x UGJ winner'},
+    {m:'Sneed',g:'Ricks',mS:13,gS:9,gP:[93,97,94,104,102,94],gG:19.6,note:'Partner change after last year'},
+    {m:'Scholes',g:'Sterricker',mS:13,gS:15,gP:[95,97,89,94,94,93],gG:21.6,note:'Guest escapes AZ heat'},
+    {m:'Gillan',g:'Muir',mS:16,gS:11,gP:[97,92,94,95,91,89],gG:19.0,note:'New partner'},
+    {m:'S. Smith',g:'Luke',mS:20,gS:10,gP:[90,91,92,93,88,89],gG:15.6,note:'New partner — no LI'},
+    {m:'Archer',g:'Stevens',mS:14,gS:14,gP:[100,106,99,106,104,96],gG:25.0,note:'Long term partnership — no LI'},
+    {m:'Binder',g:'Valdez',mS:18,gS:15,gP:[90,93,91,96,107,94],gG:21.2,note:'Partner finally gets dry weather'},
+    {m:'Kirwin',g:'Kirwin',mS:18,gS:13,gP:[90,94,96,92,84,95],gG:19.5,note:'No LI'},
+  ]},
+];
+
+function trendLabel(scores){
+  if(!scores||scores.length<4)return{txt:'—',cls:'t-steady'};
+  const recent=scores.slice(0,3),older=scores.slice(3);
+  const rA=recent.reduce((a,b)=>a+b,0)/recent.length;
+  const oA=older.reduce((a,b)=>a+b,0)/older.length;
+  const range=Math.max(...scores)-Math.min(...scores);
+  const diff=rA-oA;
+  if(range>=14)return{txt:'~ Volatile',cls:'t-volatile'};
+  if(diff<=-4)return{txt:'↑ Getting better',cls:'t-better'};
+  if(diff>=4)return{txt:'↓ Getting worse',cls:'t-worse'};
+  return{txt:'→ Steady',cls:'t-steady'};
+}
+
+function calcScore(t){
+  let s=50;
+  const md=mH[t.m];
+  if(md){const r=md.r.slice(0,4),ra=r.reduce((a,b)=>a+b,0)/r.length;s+=(md.avg-ra)*2.0;s+=(md.avg-Math.min(...md.r))*0.5;}
+  if(t.gP&&t.gG!==null){
+    s+=(t.gS-t.gG)*3.0;
+    const ga=t.gP.reduce((a,b)=>a+b,0)/t.gP.length;
+    s+=(ga-Math.min(...t.gP))*1.5;s+=(ga-t.gP[0])*1.0;
+  }else{s-=8;}
+  s+=(t.mS+t.gS)*0.4;
+  return Math.round(s*10)/10;
+}
+function dHtml(t){
+  if(!t.gP||t.gG===null)return'<span class="no-data-txt">—</span>';
+  const d=+(t.gS-t.gG).toFixed(1);
+  const cls=d>=1?'delta-pos':d<=-1?'delta-neg':'delta-neu';
+  return`<span class="${cls}">${d>0?'+':''}${d}</span>`;
+}
+
+const teeData={
+  'Joseffy':{hole:'8A',tee:'BLK'},'Mittan':{hole:'9A',tee:'BLG'},'Dusenbury':{hole:'4A',tee:'BLK'},
+  'Leon':{hole:'9A',tee:'BLG'},'Rowell':{hole:'3A',tee:'BLK'},'Anderson':{hole:'2A',tee:'BLK'},
+  'Goodwin':{hole:'8A',tee:'GLD'},'Head':{hole:'2B',tee:'GLD'},'Etzel':{hole:'15A',tee:'BLK'},
+  'Britt':{hole:'4A',tee:'BLK'},'M. Paul':{hole:'2A',tee:'BLK'},'A. Meyer':{hole:'5A',tee:'BLK'},
+  'Brailsford':{hole:'4B',tee:'GLD'},'R. Davis':{hole:'17A',tee:'BLG'},'Gutowski':{hole:'5A',tee:'GLD'},
+  'Gordon':{hole:'3B',tee:'GLD'},'Owens':{hole:'3B',tee:'BLG'},'Malone':{hole:'6A',tee:'GLD'},
+  'R. Bailey':{hole:'3A',tee:'GLD'},'Lurz':{hole:'6B',tee:'GLD'},'Tetrick':{hole:'15B',tee:'GLD'},
+  'Cain':{hole:'10A',tee:'BLG'},'Alsobrook':{hole:'4B',tee:'GLD'},'Culverhouse':{hole:'17B',tee:'GLD'},
+  'C. Bailey':{hole:'1B',tee:'BLG'},'Gallogly':{hole:'7A',tee:'GLD'},'Brannan':{hole:'7B',tee:'GLD'},
+  'Lovato':{hole:'15B',tee:'GLD'},'Nygren':{hole:'11B',tee:'BLG'},'Alba':{hole:'14A',tee:'GLD'},
+  'Marx':{hole:'11B',tee:'BLG'},'McIntosh':{hole:'6A',tee:'GLD'},'Kaasch':{hole:'18A',tee:'GLD'},
+  'Hefele':{hole:'16B',tee:'BLU'},'Hopkins':{hole:'9B',tee:'GLD'},'Pandolfi':{hole:'6B',tee:'BLU'},
+  'Kelsen':{hole:'1A',tee:'GLD'},'Harrell':{hole:'8B',tee:'GLD'},'Lyon':{hole:'1A',tee:'BLG'},
+  'Verry':{hole:'12A',tee:'GLD'},'Romero':{hole:'5B',tee:'GLD'},'Fradin':{hole:'13B',tee:'BLU'},
+  'Gaitan':{hole:'17A',tee:'GLD'},'Rochelle':{hole:'5B',tee:'BLG'},'Muller':{hole:'13B',tee:'GLD'},
+  'Foreman':{hole:'12B',tee:'BLU'},'KIng':{hole:'18A',tee:'GLD'},'Dart':{hole:'2B',tee:'GLD'},
+  'Cohen':{hole:'14A',tee:'WHT'},'Schlisner':{hole:'11A',tee:'GLD'},'Davies':{hole:'11A',tee:'GLD'},
+  'Kelly':{hole:'9B',tee:'GLD'},'C. Healy':{hole:'14B',tee:'GLD'},'Markowitz':{hole:'8B',tee:'BLU'},
+  'McKown':{hole:'7B',tee:'GLD'},'Hockett':{hole:'1B',tee:'GLD'},'Meachum':{hole:'10B',tee:'BLU'},
+  'Mroz':{hole:'10B',tee:'GLD'},'Cox':{hole:'15A',tee:'GLD'},'Kaech':{hole:'7A',tee:'GLD'},
+  'Henry':{hole:'16B',tee:'WHT'},'Heinlein':{hole:'10A',tee:'GLD'},'M. Healy':{hole:'14B',tee:'WHT'},
+  'Tinnin':{hole:'12A',tee:'BLU'},'McCoy':{hole:'17B',tee:'GLD'},'Sneed':{hole:'16A',tee:'BLU'},
+  'Scholes':{hole:'18B',tee:'GLD'},'Gillan':{hole:'13A',tee:'BLU'},'S. Smith':{hole:'13A',tee:'BLU'},
+  'Archer':{hole:'16A',tee:'BLU'},'Binder':{hole:'12B',tee:'BLU'},'Kirwin':{hole:'18B',tee:'BLU'},
+};
+
+const guestTees={
+  'Joseffy':'BLK',
+  'Mittan':'BLK',
+  'Dusenbury':'BLG',
+  'Leon':'BLK',
+  'Rowell':'BLG',
+  'Anderson':'GLD',
+  'Goodwin':'BLK',
+  'Head':'BLK',
+  'Etzel':'BLG',
+  'Britt':'GLD',
+  'M. Paul':'GLD',
+  'A. Meyer':'BLU',
+  'Brailsford':'GLD',
+  'R. Davis':'GLD',
+  'Gutowski':'BLG',
+  'Gordon':'BLG',
+  'Owens':'GLD',
+  'Malone':'BLK',
+  'R. Bailey':'GLD',
+  'Lurz':'GLD',
+  'Tetrick':'BLK',
+  'Cain':'GLD',
+  'Alsobrook':'GLD',
+  'Culverhouse':'BLG',
+  'C. Bailey':'GLD',
+  'Gallogly':'BLG',
+  'Brannan':'GLD',
+  'Lovato':'BLG',
+  'Nygren':'GLD',
+  'Alba':'GLD',
+  'Marx':'GLD',
+  'McIntosh':'GLD',
+  'Kaasch':'GLD',
+  'Hefele':'GLD',
+  'Hopkins':'GLD',
+  'Pandolfi':'BLG',
+  'Kelsen':'GLD',
+  'Harrell':'GLD',
+  'Lyon':'WHT',
+  'Verry':'GLD',
+  'Romero':'GLD',
+  'Fradin':'BLG',
+  'Gaitan':'GLD',
+  'Rochelle':'BLU',
+  'Muller':'GLD',
+  'Foreman':'GLD',
+  'KIng':'GLD',
+  'Dart':'GLD',
+  'Cohen':'GLD',
+  'Schlisner':'BLU',
+  'Davies':'BLU',
+  'Kelly':'GLD',
+  'C. Healy':'BLU',
+  'Markowitz':'GLD',
+  'McKown':'GLD',
+  'Hockett':'BLU',
+  'Meachum':'GLD',
+  'Mroz':'GLD',
+  'Cox':'GLD',
+  'Kaech':'BLU',
+  'Henry':'BLU',
+  'Heinlein':'BLU',
+  'M. Healy':'WHT',
+  'Tinnin':'GLD',
+  'McCoy':'BLU',
+  'Sneed':'BLU',
+  'Scholes':'BLU',
+  'Gillan':'BLU',
+  'S. Smith':'GLD',
+  'Archer':'WHT',
+  'Binder':'BLU',
+  'Kirwin':'BLU',
+};
+
+const teeColors={'BLK':'#111','GLD':'#c9960c','BLU':'#1a4fa0','BLG':'#1a1a18','WHT':'#888','CBO':'#6a0dad'};
+const teeNames={'BLK':'Black','GLD':'Gold','BLU':'Blue','BLG':'Black/Gold','WHT':'White','CBO':'Combo'};
+
+function holeInfo(m){
+  const d=teeData[m];
+  return d?`<strong>${d.hole}</strong>`:'—';
+}
+function teeBadge(m){
+  const d=teeData[m];
+  if(!d)return'—';
+  const col=teeColors[d.tee]||'#888';
+  const nm=teeNames[d.tee]||d.tee;
+  return`<span style="display:inline-block;background:${col};color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px">${nm}</span>`;
+}
+function guestTeeBadge(m){
+  const tee=guestTees[m];
+  if(!tee)return'—';
+  const col=teeColors[tee]||'#888';
+  const nm=teeNames[tee]||tee;
+  return`<span style="display:inline-block;background:${col};color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px">${nm}</span>`;
+}
+function scoresList(scores){
+  if(!scores||scores.length===0)return'—';
+  return`<span style="font-size:10px;color:#666;font-weight:600">${scores.join(', ')}</span>`;
+}
+
+const notes2025 = {
+  'Joseffy': '2025: $2200 Calcutta, shot 66-67=133, 4th or worse in Flight A',
+  'Rowell': '2025: Flight A, shot 73 Day 1 (incomplete)',
+  'Goodwin': '2025: Flight A, shot 64-65=129',
+  'Britt': '2025: Flight A, shot 73-71=144',
+  'Anderson': '2025: Flight A, shot 64-60=124 — money winners',
+  'Malone': '2025: Flight A, $1100 Calcutta, shot 66 Day 1 — Stover is legit',
+  'Gordon': '2025: Flight B, $500 Calcutta, shot 74-73=147',
+  'Mittan': '2025: Flight B, shot 71-63=134',
+  'Owens': '2025: Flight B, shot 67-69=136',
+  'Tetrick': '2025: Flight C, shot 66-67=133 — money',
+  'Nygren': '2025: Flight C, shot 66-67=133',
+  'Gallogly': '2025: Flight C, shot 75-66=141',
+  'Lovato': '2025: Flight C, shot 71-66=137',
+  'McIntosh': '2025: Flight C, shot 70 Day 1',
+  'Lurz': '2025: Flight D, competitive',
+  'Alsobrook': '2025: Flight D, money — Wesselink is proven',
+  'Culverhouse': '2025: Flight D, shot 61-67=128 — money',
+  'Kelsen': '2025: Flight D, shot 70-67=137',
+  'Harrell': '2025: Flight D, shot 69-73=142',
+  'Marx': '2025: Flight E, $2000 Calcutta, shot 68-68=136',
+  'Dart': '2025: Flight E, shot 66-73=139',
+  'King': '2025: Flight E, shot 74-68=142',
+  'Brannan': '2025: Flight E, $650 Calcutta, shot 64-60=124 — FLIGHT WINNERS',
+  'Kaasch': '2025: Flight F, shot 68-62=130 — money',
+  'Gaitan': '2025: Flight F, shot 63-63=126 — money',
+  'McCoy': '2025: Flight F, shot 73-67=140',
+  'Foreman': '2025: Flight F, shot 66-64=130 — money',
+  'Verry': '2025: Flight F, shot 66-67=133',
+  'Markowitz': '2025: Flight G, $800 Calcutta, shot 69-69=138 — Flight winners',
+  'Kaech': '2025: Flight G, shot 67-64=131 — money',
+  'Alba': '2025: Flight G, shot 65-62=127 — money',
+  'Archer': '2025: Flight G, shot 74-73=147',
+  'Scholes': '2025: Flight G, shot 74-68=142',
+  'Gillan': '2025: Flight G, shot 68-69=137',
+  'McKown': '2025: Flight G, shot 66-68=134',
+  'Schlisner': '2025: Flight G, shot 63-66=129 — money',
+  'Binder': '2025: Flight H, shot 65-68=133',
+  'Davies': '2025: Flight H, shot 69-63=132 — money',
+  'Meachum': '2025: Flight H, shot 63-63=126 — money',
+  'Hockett': '2025: Flight H, competitive',
+  'Mroz': '2025: Flight H, shot 69 Day 1',
+  'Sneed': '2025: Flight H, shot 65-68=133',
+};
+
+let cur=7;
+function sf(f,btn){cur=f;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();window.scrollTo(0,0);}
+
+function render(){
+  const show=cur===0?flights:flights.filter(f=>f.f===cur);
+  let html='';
+  show.forEach(fl=>{
+    const sc=fl.teams.map(t=>({...t,score:calcScore(t)})).sort((a,b)=>b.score-a.score);
+    const mx=Math.max(...sc.map(t=>t.score)),mn=Math.min(...sc.map(t=>t.score)),rng=mx-mn||1;
+    html+=`<div class="flight-section"><div class="flight-label"><span class="fbadge f${fl.f}">Flight ${fl.f}</span><span class="flight-sub">ranked by value</span></div>`;
+    sc.forEach((t,i)=>{
+      const rk=i+1,rc=rk===1?'r1':rk===2?'r2':rk===3?'r3':'rn';
+      const bw=Math.round(((t.score-mn)/rng)*100);
+      const yTag=t.isYou?'<span class="you-tag">YOU</span>':'';
+      const gBest=t.gP?Math.min(...t.gP):'—';
+      const md=mH[t.m];
+      const mTrend=md?trendLabel(md.r):{txt:'—',cls:'t-steady'};
+      const gTrend=trendLabel(t.gP);
+      html+=`<div class="team-card${t.isYou?' you':''}">
+        <div class="card-top">
+          <div class="rank-name">
+            <div class="rank-circle ${rc}">${rk}</div>
+            <div><div class="member-name">${t.m}${yTag}</div><div class="guest-name">Guest: ${t.g}</div></div>
+          </div>
+          <div class="value-score">
+            <div class="score-num">${t.score.toFixed(1)}</div>
+            <div class="score-label">value</div>
+            <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${bw}%"></div></div>
+          </div>
+        </div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-label">Strokes M/G</div><div class="stat-val" style="font-size:13px">${t.mS<0?t.mS:'+'+t.mS} / ${t.gS<0?t.gS:'+'+t.gS}</div></div>
+          <div class="stat"><div class="stat-label">Total</div><div class="stat-val">${t.mS+t.gS}</div></div>
+          <div class="stat"><div class="stat-label">Δ delta</div><div class="stat-val">${dHtml(t)}</div></div>
+          <div class="stat"><div class="stat-label">Start hole</div><div class="stat-val">${holeInfo(t.m)}</div></div>
+        </div>
+        <div class="card-stats" style="margin-bottom:6px">
+          <div class="stat" style="grid-column:span 2"><div class="stat-label">Member tees</div><div class="stat-val" style="font-size:13px">${teeBadge(t.m)}</div></div>
+          <div class="stat" style="grid-column:span 2"><div class="stat-label">Guest tees</div><div class="stat-val" style="font-size:13px">${guestTeeBadge(t.m)}</div></div>
+        </div>
+        <div class="trend-row">
+          <div class="trend-stat">
+            <div class="stat-label">Member trend</div>
+            <div class="trend-val ${mTrend.cls}">${mTrend.txt}</div>
+            <div class="scores-row">${md?scoresList(md.r):'—'}</div>
+          </div>
+          <div class="trend-stat">
+            <div class="stat-label">Guest trend</div>
+            <div class="trend-val ${gTrend.cls}">${gTrend.txt}</div>
+            <div class="scores-row">${t.gP?scoresList(t.gP):'no data'}</div>
+          </div>
+        </div>
+        <div class="card-note">${t.note}</div>
+        ${notes2025[t.m] ? `<div class="card-note card-note-2025">📋 ${notes2025[t.m]}</div>` : ''}
+      </div>`;
+    });
+    html+='</div>';
+  });
+  document.getElementById('content').innerHTML=html;
+}
+render();
+</script>
+</body>
+</html>
