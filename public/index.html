@@ -473,12 +473,78 @@ const notes2025 = {
 // ── Calcutta bidding ──────────────────────────────────────────
 let bids = {};
 
+
+// Pre-populated from Calcutta night photos
+function preFillBids(){
+  if(Object.keys(bids).length > 0) return; // don't overwrite live data
+  const pre = {
+    'Etzel':{buyer:'Gallogly',amount:600},'Goodwin':{buyer:'self',amount:1000},
+    'Head':{buyer:'Joseffy',amount:780},'Joseffy':{buyer:'Joseffy',amount:1350},
+    'Dusenbury':{buyer:'Davies',amount:1250},'Mittan':{buyer:'Davies',amount:950},
+    'Leon':{buyer:'self',amount:750},'Rowell':{buyer:'Joseffy',amount:900},
+    'Anderson':{buyer:'Davies',amount:1000},
+    'Britt':{buyer:'self',amount:1000},'Malone':{buyer:'Mittan',amount:1100},
+    'AMeyer':{buyer:'self',amount:600},'Owens':{buyer:'Hockett',amount:700},
+    'Brailsford':{buyer:'Joseffy',amount:700},'MPaul':{buyer:'Grupo',amount:1100},
+    'RDavis':{buyer:'self',amount:550},'Gutowski':{buyer:'self',amount:750},
+    'Gordon':{buyer:'Mroz',amount:550},
+    'Cain':{buyer:'Joseffy',amount:1050},'Culverhouse':{buyer:'self',amount:800},
+    'Gallogly':{buyer:'self',amount:800},'RBailey':{buyer:'Binder',amount:900},
+    'Lurz':{buyer:'self',amount:750},'Alsobrook':{buyer:'Marx',amount:900},
+    'Tetrick':{buyer:'self',amount:900},'CBailey':{buyer:'Grupo',amount:1000},
+    'Brannan':{buyer:'Binder',amount:500},
+    'Alba':{buyer:'Kirwin',amount:700},'Kaasch':{buyer:'Mithan',amount:800},
+    'Pandolfi':{buyer:'self',amount:700},'Lovato':{buyer:'self',amount:550},
+    'Marx':{buyer:'Gutowski',amount:700},'Nygren':{buyer:'Kirwin',amount:600},
+    'Hefele':{buyer:'Davies',amount:350},'McIntosh':{buyer:'self',amount:700},
+    'Hopkins':{buyer:'Gallogly',amount:450},
+    'Lyon':{buyer:'Davies',amount:900},'Muller':{buyer:'Mark',amount:800},
+    'Rochelle':{buyer:'Tetrick',amount:900},'Kelsen':{buyer:'Grupo',amount:550},
+    'Romero':{buyer:'self',amount:550},'Verry':{buyer:'self',amount:500},
+    'Gaitan':{buyer:'Mithan',amount:500},'Fradin':{buyer:'self',amount:400},
+    'Harrell':{buyer:'self',amount:600},
+    'CHealy':{buyer:'self',amount:400},'Kelly':{buyer:'self',amount:600},
+    'Markowitz':{buyer:'Marx',amount:950},'Foreman':{buyer:'self',amount:600},
+    'Cohen':{buyer:'Rowell',amount:400},'Dart':{buyer:'self',amount:750},
+    'Davies':{buyer:'self',amount:650},'KIng':{buyer:'Mittan',amount:700},
+    'Schlisner':{buyer:'self',amount:750},
+    'Cox':{buyer:'Rochelle',amount:600},'MHealy':{buyer:'self',amount:600},
+    'McKown':{buyer:'Sneed',amount:500},'Hockett':{buyer:'self',amount:500},
+    'Henry':{buyer:'self',amount:400},'Heinlein':{buyer:'Joseffy',amount:450},
+    'Kaech':{buyer:'Marx',amount:900},'Meachum':{buyer:'Arnlein',amount:600},
+    'Mroz':{buyer:'self',amount:1000},
+    'McCoy':{buyer:'Marx',amount:850},'Sneed':{buyer:'Mithan',amount:500},
+    'Gillan':{buyer:'self',amount:550},'Archer':{buyer:'Gillan',amount:650},
+    'Scholes':{buyer:'Joseffy',amount:500},'SSmith':{buyer:'Marx',amount:500},
+    'Tinnin':{buyer:'Mroz',amount:500},'Kirwin':{buyer:'self',amount:900},
+    'Binder':{buyer:'self',amount:700},
+  };
+  Object.assign(bids, pre);
+}
+
 async function loadBids(){
   try {
     const r = await fetch('/api/bids');
-    bids = await r.json();
+    const fetched = await r.json();
+    if(Object.keys(fetched).length === 0){
+      preFillBids();
+      // Push pre-filled data to server
+      for(const [key, val] of Object.entries(bids)){
+        await fetch('/api/bids/'+key, {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(val)
+        });
+      }
+    } else {
+      bids = fetched;
+    }
     refreshAllBids();
-  } catch(e){ console.log('offline mode'); }
+  } catch(e){
+    console.log('offline mode');
+    preFillBids();
+    refreshAllBids();
+  }
 }
 
 async function saveBid(key, buyer, amount){
