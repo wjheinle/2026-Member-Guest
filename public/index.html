@@ -618,7 +618,7 @@ function refreshAllBids(){
 }
 
 function updateTotals(){
-  // Flight totals
+  // Always recalculate all flight totals and update any bars present in DOM
   flights.forEach(fl => {
     let flTotal = 0, flCount = 0;
     fl.teams.forEach(t => {
@@ -631,21 +631,25 @@ function updateTotals(){
     }
   });
 
-  // Grand total
+  // Grand total — always visible in sticky bar
   let grand = 0, totalCount = 0;
-  Object.values(bids).forEach(b => { if(b.amount){ grand += b.amount; totalCount++; } });
-  const gt = document.getElementById('grand-total');
-  if(gt){
-    document.getElementById('gt-amt').textContent = '$'+grand.toLocaleString();
-    document.getElementById('gt-cnt').textContent = totalCount+' of 72 teams sold';
-  }
+  flights.forEach(fl => {
+    fl.teams.forEach(t => {
+      const key = calcuttaKey(t.m);
+      if(bids[key]){ grand += bids[key].amount||0; totalCount++; }
+    });
+  });
+  const gtAmt = document.getElementById('gt-amt');
+  const gtCnt = document.getElementById('gt-cnt');
+  if(gtAmt) gtAmt.textContent = '$'+grand.toLocaleString();
+  if(gtCnt) gtCnt.textContent = totalCount+' of 72 teams sold';
 }
 
 // Poll for updates every 15 seconds so all users stay in sync
 setInterval(loadBids, 15000);
 
 let cur=7;
-function sf(f,btn){cur=f;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();window.scrollTo(0,0);}
+function sf(f,btn){cur=f;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();updateTotals();window.scrollTo(0,0);}
 
 function render(){
   const show=cur===0?flights:flights.filter(f=>f.f===cur);
